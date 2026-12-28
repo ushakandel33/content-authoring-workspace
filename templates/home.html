@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <title>Content Studio — Your documents</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body>
+  <header class="home-topbar">
+    <a class="brand" href="/" aria-label="Content Studio home">
+      <span class="brand-mark" aria-hidden="true">क</span>
+      <span><strong>CONTENT STUDIO</strong><small>NEPALI AUTHORING</small></span>
+    </a>
+    <form action="{{ url_for('editor.new_editor_document') }}" method="post">
+      <button class="primary-button" type="submit">＋ <span>Create new document</span></button>
+    </form>
+  </header>
+
+  <main class="home-main">
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">YOUR WORKSPACE</p>
+        <h1>Your documents</h1>
+        <p class="welcome-copy">Pick up where you left off, or start with a blank page.</p>
+      </div>
+      <form action="{{ url_for('editor.new_editor_document') }}" method="post">
+        <button class="outline-button" type="submit">＋ Create new document</button>
+      </form>
+    </section>
+
+    <section class="documents-section" aria-labelledby="documents-heading">
+      <div class="section-heading">
+        <h2 id="documents-heading">All documents</h2>
+        <span id="document-count">{{ documents|length }} {{ "document" if documents|length == 1 else "documents" }}</span>
+      </div>
+      <div class="document-list" id="document-list">
+        {% for document in documents %}
+        <article class="document-row" data-document-row="{{ document.id }}">
+          <a class="document-link" href="{{ url_for('editor.open_editor', document_id=document.id) }}">
+            <span class="document-icon" aria-hidden="true">▤</span>
+            <span class="document-info">
+              <strong class="document-title">{{ document.title }}</strong>
+              <span class="document-modified">Modified <time datetime="{{ document.updated_at }}">{{ document.updated_at }}</time></span>
+            </span>
+          </a>
+          <div class="document-actions" aria-label="Actions for {{ document.title }}">
+            <a href="{{ url_for('editor.open_editor', document_id=document.id, print=1) }}" title="Open the print dialog to save this document as a PDF">Save as PDF</a>
+            <button type="button" class="delete-document" data-document-id="{{ document.id }}" aria-label="Delete {{ document.title }}">Delete</button>
+            <a class="open-document" href="{{ url_for('editor.open_editor', document_id=document.id) }}">Open <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        {% else %}
+        <div class="empty-state" id="empty-state">
+          <span class="empty-icon" aria-hidden="true">✦</span>
+          <h3>No documents yet</h3>
+          <p>Your new documents will appear here.</p>
+          <form action="{{ url_for('editor.new_editor_document') }}" method="post">
+            <button class="primary-button" type="submit">Create your first document</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="home-error" id="home-error" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
+</body>
+</html>
