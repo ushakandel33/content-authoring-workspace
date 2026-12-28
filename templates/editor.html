@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <title>Content Authoring Workspace for Nepali</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/editor.css') }}">
+</head>
+<body data-document-id="{{ document_id }}">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="home">
+      <span><strong>CONTENT STUDIO</strong></span>
+    </a>
+    <div class="document-controls">
+      <button id="new-document" class="quiet-button" type="button" title="New document">＋ <span>New</span></button>
+      <select id="document-list" aria-label="Open document"></select>
+      <span id="save-state" class="save-state" role="status">Ready</span>
+    </div>
+    <div class="top-actions">
+      <button id="rename-document" class="quiet-button" type="button">Rename</button>
+      <button id="delete-document" class="quiet-button" type="button">Delete</button>
+      <div class="export-menu">
+        <button id="export-button" class="primary-button" type="button">Export <span aria-hidden="true">⌄</span></button>
+        <div id="export-options" class="export-options hidden">
+          <a id="export-html" href="#">Download HTML</a>
+          <a id="export-text" href="#">Download plain text</a>
+          <button id="print-document" type="button">Print / Save as PDF</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="canvas-column" aria-label="Document editor">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">NEPALI AUTHORING</p>
+          <h1 id="page-title">नयाँ दस्तावेज</h1>
+        </div>
+        <div class="page-meta"><span class="live-dot"></span><span id="word-count">0 words</span></div>
+        <button id="insights-toggle" class="outline-button insights-toggle" type="button" aria-controls="insights-panel" aria-expanded="false">Writing tools</button>
+      </div>
+
+      <div class="editor-controls">
+        <div class="toolbar" role="toolbar" aria-label="Text formatting">
+          <button type="button" data-command="undo" aria-label="Undo" title="Undo">↶</button>
+          <button type="button" data-command="redo" aria-label="Redo" title="Redo">↷</button>
+          <span class="toolbar-divider"></span>
+          <select id="block-format" aria-label="Paragraph style">
+            <option value="paragraph">Paragraph</option>
+            <option value="h1">Title</option>
+            <option value="h2">Heading</option>
+            <option value="h3">Subheading</option>
+          </select>
+          <span class="toolbar-divider"></span>
+          <button type="button" data-command="bold" aria-label="Bold" title="Bold"><strong>B</strong></button>
+          <button type="button" data-command="italic" aria-label="Italic" title="Italic"><em>I</em></button>
+          <button type="button" data-command="underline" aria-label="Underline" title="Underline"><u>U</u></button>
+          <button type="button" data-command="strike" aria-label="Strikethrough" title="Strikethrough"><s>S</s></button>
+          <span class="toolbar-divider"></span>
+          <button type="button" data-command="bulletList" aria-label="Bullet list" title="Bullet list">☷</button>
+          <button type="button" data-command="orderedList" aria-label="Numbered list" title="Numbered list">1.</button>
+          <button type="button" data-command="blockquote" aria-label="Quote" title="Quote">❝</button>
+          <button type="button" data-command="table" aria-label="Insert table" title="Insert table">▦</button>
+          <span class="toolbar-divider"></span>
+          <button type="button" data-command="align-left" aria-label="Align left" title="Align left">⇤</button>
+          <button type="button" data-command="align-center" aria-label="Align center" title="Align center">↔</button>
+          <button type="button" data-command="align-right" aria-label="Align right" title="Align right">⇥</button>
+          <span class="toolbar-divider"></span>
+          <button id="upload-image" type="button" title="Upload image">▧ <span>Image</span></button>
+          <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        </div>
+        <div id="image-tools" class="image-tools hidden">
+          <span>Image width</span>
+          <input id="image-width" type="range" min="15" max="100" step="5" value="70" aria-label="Image width">
+          <output id="image-width-value">70%</output>
+          <button type="button" data-image-align="left">Left</button>
+          <button type="button" data-image-align="center">Center</button>
+          <button type="button" data-image-align="right">Right</button>
+          <span class="muted">Drag an image to reposition it.</span>
+        </div>
+      </div>
+
+      <div class="paper-wrap">
+        <div class="editor-page">
+          <input id="document-title" class="title-input" type="text" value="नयाँ दस्तावेज" aria-label="Document title" maxlength="120">
+          <div id="editor" class="editor-content" lang="ne"></div>
+        </div>
+      </div>
+      <p class="editor-footnote">Autosaved to this device <span>·</span> Nepali spellings stay in Unicode</p>
+    </section>
+
+    <aside id="insights-panel" class="insights-column" aria-label="Writing tools">
+      <div class="side-tabs">
+        <button class="side-tab active" data-panel="readability-panel" type="button">Readability</button>
+        <button class="side-tab" data-panel="vision-panel" type="button">Images</button>
+        <button class="side-tab" data-panel="assistant-panel" type="button">AI writing</button>
+        <button id="insights-close" class="insights-close" type="button" aria-label="Close writing tools">×</button>
+      </div>
+
+      <section id="readability-panel" class="side-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LIVE ANALYSIS</p><h2>Reading level</h2></div>
+          <span id="readability-status" class="status-text">Waiting for text</span>
+        </div>
+        <div class="score-card">
+          <div class="score-number" id="score-number">—</div>
+          <div><strong id="score-band">Add a passage</strong><small id="score-grades">Readability appears here</small></div>
+        </div>
+        <div class="metric-grid">
+          <div><span>Mean Word difficulty</span><strong id="metric-rds">—</strong></div>
+          <div><span>Advanced words</span><strong id="metric-advanced">—</strong></div>
+          <div><span>Avg. Sentence Length</span><strong id="metric-sentence">—</strong></div>
+        </div>
+        <div id="readability-categories" class="readability-categories" role="group" aria-label="Word difficulty categories"></div>
+        <div id="readability-words" class="readability-words" aria-live="polite"></div>
+        <div class="insight-note" id="readability-note">The existing Nepali grade vocabulary and orthographic scorer run in the background as you write.</div>
+        <button id="analyze-now" class="outline-button full-button" type="button">Analyze now</button>
+        <button id="analyze-selection" class="outline-button full-button selection-button" type="button">Analyze selected text</button>
+      </section>
+
+      <section id="vision-panel" class="side-panel hidden">
+        <div class="panel-heading">
+          <div><p class="eyebrow">CONTEXTUAL VISUALS</p><h2>Image suggestions</h2></div>
+          <span id="vision-status" class="status-text">Auto on</span>
+        </div>
+        <div id="vision-progress" class="vision-progress" role="status" aria-live="polite"></div>
+        <label class="grade-label" for="grade-level">Target grade</label>
+        <select id="grade-level" class="grade-select">
+          {% for grade in range(1, 13) %}<option value="Grade {{ grade }}" {% if grade == 5 %}selected{% endif %}>Grade {{ grade }}</option>{% endfor %}
+        </select>
+        <label class="toggle-row"><input id="auto-vision" type="checkbox" checked><span>Suggest visuals while I write</span></label>
+        <p class="insight-note">The planner identifies useful sections. Factual searches use your local image cache plus Openverse and Wikimedia.</p>
+        <div class="vision-actions">
+          <button id="suggest-now" class="outline-button full-button" type="button">Suggest images now</button>
+          <button id="suggest-selection" class="outline-button full-button" type="button">Suggest for selected text</button>
+        </div>
+        <div id="vision-results" class="result-list"></div>
+        <div id="vision-selection-results" class="result-list"></div>
+      </section>
+
+      <section id="assistant-panel" class="side-panel hidden">
+        <div class="panel-heading">
+          <div><p class="eyebrow">WRITING PARTNER</p><h2>AI assistant</h2></div>
+          <span class="sparkle">✳</span>
+        </div>
+        <p class="insight-note">Select text in the document, or use the full passage as context. Suggestions are never applied without your approval.</p>
+        <div class="assistant-actions">
+          <button data-assistant-task="grammar" type="button">Fix grammar</button>
+          <button data-assistant-task="simplify" type="button">Simplify</button>
+          <button data-assistant-task="expand" type="button">Expand</button>
+          <button data-assistant-task="rewrite" type="button">Rewrite</button>
+          <button data-assistant-task="headings" type="button">Suggest headings</button>
+        </div>
+        <form id="assistant-custom-form" class="assistant-custom-form">
+          <label for="assistant-custom-instruction">Custom instruction</label>
+          <div class="assistant-custom-controls">
+            <input id="assistant-custom-instruction" type="text" maxlength="1000" placeholder="e.g. Make this more engaging">
+            <button class="primary-button" type="submit">Submit</button>
+          </div>
+        </form>
+        <div id="assistant-status" class="status-text" role="status"></div>
+        <div id="assistant-result" class="assistant-result hidden">
+          <div id="assistant-text"></div>
+          <div class="assistant-result-actions">
+            <button id="apply-assistant" class="primary-button" type="button">Apply suggestion</button>
+            <button id="dismiss-assistant" class="quiet-button" type="button">Dismiss</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="{{ url_for('static', filename='js/editor.bundle.js') }}"></script>
+</body>
+</html>
